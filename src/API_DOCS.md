@@ -49,11 +49,79 @@ This document lists all available API endpoints, their request/response structur
 }
 ```
 
+### 2. Search & List Properties
+- **Endpoint**: `GET /v1/properties`
+- **Method**: `GET`
+- **Auth**: None (Public)
+- **Layout**: `Property Module (Browse Houses Page)`
+
+#### Request Query Parameters
+- `keyword` (string, optional): Tìm theo tiêu đề hoặc mô tả.
+- `address` (string, optional): Tìm theo địa chỉ (tỉnh/huyện).
+- `min_price` (numeric, optional): Giá tối thiểu.
+- `max_price` (numeric, optional): Giá tối đa.
+- `per_page` (int, default: 50): Số lượng kết quả mỗi trang.
+
+#### Response Body (200 OK)
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "title": "Căn hộ dịch vụ cao cấp Quận 1",
+      "price": 5000000,
+      "image": "http://localhost:8000/storage/uploads/properties/xyz.jpg",
+      "type": "apartment"
+    }
+  ],
+  "meta": {
+    "current_page": 1,
+    "last_page": 5,
+    "total": 245
+  }
+}
+```
+
+### 3. Property Detail
+- **Endpoint**: `GET /v1/properties/{id}`
+- **Method**: `GET`
+- **Auth**: None (Public)
+- **Layout**: `Property Module (Detail House Page)`
+
+#### Request Parameters
+- `id` (path, required): ID of the property.
+
+#### Response Body (200 OK)
+```json
+{
+  "data": {
+    "id": 1,
+    "title": "Căn hộ dịch vụ cao cấp Quận 1",
+    "description": "Nội dung mô tả chi tiết...",
+    "price": 5000000,
+    "address": "123 Lê Lợi, Quận 1, TP.HCM",
+    "type": "apartment",
+    "status": "approved",
+    "images": [
+      { "id": 1, "url": "...", "is_primary": true }
+    ],
+    "owner": {
+      "name": "Nguyễn Văn A",
+      "email": "vana@example.com",
+      "phone_number": "0901234567",
+      "other_listings": [
+        { "id": 2, "title": "Phòng trọ giá rẻ", "price": 2000000, "image": "..." }
+      ]
+    }
+  }
+}
+```
+
 ---
 
 ## 👤 Contact & Identity Domain
 
-### 2. View Landlord Contact
+### 4. View Landlord Contact
 - **Endpoint**: `GET /v1/landlords/{id}/contact`
 - **Auth**: Required (`auth:api`, `role:tenant`)
 - **Layout**: `Property Module (Property Detail Page)`
@@ -76,7 +144,7 @@ This document lists all available API endpoints, their request/response structur
 
 ## 💬 Chat Domain
 
-### 3. Send Message
+### 5. Send Message
 - **Endpoint**: `POST /v1/chat/messages`
 - **Auth**: Required (`auth:api`, `role:landlord,tenant`)
 - **Layout**: `Chat Module / Message Layout`
@@ -99,7 +167,78 @@ This document lists all available API endpoints, their request/response structur
     "sender_id": 1,
     "content": "Chào bạn, mình muốn hỏi về căn hộ này.",
     "is_read": false,
-    "created_at": "2026-04-19T12:00:00Z"
+    }
   }
 }
+
+---
+
+## ⭐ Review & Seller Domain
+
+### 6. Post Review for Seller
+- **Endpoint**: `POST /v1/reviews`
+- **Method**: `POST`
+- **Auth**: Required (`auth:api`, `role:landlord,tenant`)
+- **Requirement**: Phải đã có ít nhất một cuộc hội thoại (chat) giữa hai người.
+
+#### Request Body
+- `receiver_id` (int): ID của người bán/người được đánh giá.
+- `rating` (int): Số sao từ 1 đến 5.
+- `comment` (string, optional): Nội dung đánh giá.
+
+#### Response Body (201 Created)
+```json
+{
+  "message": "Gửi đánh giá thành công.",
+  "data": {
+    "id": 1,
+    "sender_id": 2,
+    "receiver_id": 1,
+    "rating": 5,
+    "comment": "Người bán rất nhiệt tình!",
+    "created_at": "2026-04-19T12:00:00.000000Z"
+  }
+}
+```
+
+### 7. Get Seller Profile
+- **Endpoint**: `GET /v1/sellers/{id}`
+- **Method**: `GET`
+- **Auth**: None (Public)
+
+#### Response Body (200 OK)
+```json
+{
+  "data": {
+    "id": 1,
+    "name": "Nguyễn Văn A",
+    "email": "vana@example.com",
+    "phone_number": "0901234567",
+    "rating": {
+      "average": 4.5,
+      "count": 10
+    }
+  }
+}
+```
+
+### 8. Get Seller Properties
+- **Endpoint**: `GET /v1/sellers/{id}/properties`
+- **Method**: `GET`
+- **Auth**: None (Public)
+
+#### Response Body (200 OK)
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "title": "Phòng trọ Quận 1",
+      "price": 3000000,
+      "image": "...",
+      "type": "room"
+    }
+  ]
+}
+```
 ```

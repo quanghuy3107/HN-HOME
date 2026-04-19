@@ -3,6 +3,7 @@
 namespace Src\Interfaces\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class PropertyResource extends JsonResource
 {
@@ -17,6 +18,12 @@ class PropertyResource extends JsonResource
             'address'     => $this->getAddress(),
             'type'        => $this->getType(),
             'status'      => $this->getStatus(),
+            'images'      => collect($this->getImages())->map(fn($image) => [
+                'id'         => $image->getId(),
+                'path'       => $image->getPath(),
+                'url'        => Storage::disk('public')->url($image->getPath()),
+                'is_primary' => $image->isPrimary(),
+            ])->toArray(),
         ];
     }
 }

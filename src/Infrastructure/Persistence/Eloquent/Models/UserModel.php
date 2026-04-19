@@ -7,9 +7,11 @@ use Laravel\Passport\HasApiTokens;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 
+use Spatie\Permission\Traits\HasRoles;
+
 class UserModel extends Authenticatable implements JWTSubject
 {
-    use HasApiTokens;
+    use HasApiTokens, HasRoles;
 
     protected $table = 'users';
 
@@ -19,6 +21,7 @@ class UserModel extends Authenticatable implements JWTSubject
         'password',
         'phone_number',
         'zalo_link',
+        'status',
     ];
 
     protected $hidden = [
@@ -26,15 +29,7 @@ class UserModel extends Authenticatable implements JWTSubject
         'remember_token',
     ];
 
-    public function roles(): BelongsToMany
-    {
-        return $this->belongsToMany(RoleModel::class, 'role_user', 'user_id', 'role_id');
-    }
-
-    public function hasRole(string $role): bool
-    {
-        return $this->roles->contains('name', $role);
-    }
+    // Spatie has its own roles relationship
 
     // JWT required methods
     public function getJWTIdentifier()

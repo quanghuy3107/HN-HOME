@@ -15,8 +15,19 @@ class Property
         private string $address,
         private string $type,
         private string $status = 'pending',
-        private array $images = [] // Array of PropertyImage entities
+        private array $images = [], // Array of PropertyImage entities
+        private ?array $landlord = null // Dữ liệu chủ nhà (name, phone, etc.)
     ) {}
+
+    public function getLandlord(): ?array
+    {
+        return $this->landlord;
+    }
+
+    public function setLandlord(array $landlord): void
+    {
+        $this->landlord = $landlord;
+    }
 
     public function getImages(): array
     {
